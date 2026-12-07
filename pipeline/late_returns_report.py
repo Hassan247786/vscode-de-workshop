@@ -13,12 +13,6 @@ import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine, text
 
-# %% [markdown]
-# ## Connect to Pagila
-# 
-# The login comes from the `.env` file in the repository folder (copy `.env.example` to make it).
-
-# %%
 load_dotenv()  # finds .env and copies each NAME=value line into os.environ
 
 url = URL.create(
@@ -31,12 +25,6 @@ url = URL.create(
 )
 engine = create_engine(url)
 
-# %% [markdown]
-# ## Count rentals and late returns per category
-# 
-# A rental is late when it is kept for more whole days than the film's `rental_duration`.
-
-# %%
 query = text("""
     SELECT c.name AS category,
            COUNT(*) AS rentals,
@@ -57,18 +45,13 @@ with engine.connect() as conn:
 
 late.head()
 
-# %% [markdown]
-# ## Late returns as a percentage
-
-# %%
 late["late_pct"] = (100 * late["late_returns"] / late["rentals"]).round(1)
 late = late.sort_values("late_pct", ascending=False)
 late
 
-# %% [markdown]
-# ## Save the result
 
-# %%
 Path("output").mkdir(exist_ok=True)
 late.to_csv("output/late_returns_by_category.csv", index=False)
 print("Saved", len(late), "categories")
+
+
